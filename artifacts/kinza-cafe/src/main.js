@@ -12,6 +12,8 @@ const escapeHTML = (value) => String(value).replace(/[&<>"']/g, (character) => (
   "'": '&#39;',
 }[character]));
 const phone = escapeHTML(venue.phoneLink);
+const interiorPhoto = `${import.meta.env.BASE_URL}images/cafe-interior.png`;
+const foodPhoto = `${import.meta.env.BASE_URL}images/khinkali-dishes.png`;
 const safeExternalURL = (value) => {
   try {
     const url = new URL(value);
@@ -108,10 +110,9 @@ const appTemplate = `
         </div>
         <div class="hero-note"><span class="ornament">·</span><span>${escapeHTML(content.hero.note)}</span></div>
       </div>
-      <div class="hero-art" role="img" aria-label="${escapeHTML(content.hero.imageAlt)}">
-        <div class="art-window"><i></i><i></i><i></i></div><div class="art-lamp"><span></span></div><div class="art-arch"></div>
-        <div class="art-table"><span class="plate"></span><span class="glass"></span><span class="vase"></span></div>
-        <div class="art-caption"><span>01 / 04</span><span>${escapeHTML(content.hero.photoPlaceholder)}</span></div>
+      <div class="hero-art">
+        <img class="hero-photo" src="${escapeHTML(interiorPhoto)}" alt="${escapeHTML(content.hero.imageAlt)}" fetchpriority="high" decoding="async">
+        <div class="art-caption"><span>${escapeHTML(venue.name)} · ${escapeHTML(venue.city)}</span><span>Интерьер</span></div>
       </div>
       <div class="hero-bottom"><span>${escapeHTML(content.hero.bottomNote)}</span><span>${escapeHTML(content.hero.scrollHint)} ${icons.arrowDown}</span></div>
     </section>
@@ -153,9 +154,8 @@ const appTemplate = `
           <h2 id="banquet-title">${escapeHTML(content.banquet.titleFirst)}<br>${escapeHTML(content.banquet.titleSecond)} <em>${escapeHTML(content.banquet.titleAccent)}</em></h2>
           <p>${escapeHTML(content.banquet.copy)}</p><a class="button button-gold" href="${phone}" data-testid="link-banquet-call">${escapeHTML(content.banquet.call)} ${icons.phone}</a>
         </div>
-        <div class="banquet-art" role="img" aria-label="${escapeHTML(content.banquet.imageAlt)}">
-          <div class="banquet-frame"><span>${escapeHTML(content.banquet.photoPlaceholder)}<br>${escapeHTML(content.banquet.photoPlaceholderSecond)}</span></div>
-          <span class="banquet-stamp">${escapeHTML(content.banquet.stamp)}<br>${escapeHTML(content.banquet.stampSecond)}</span>
+        <div class="banquet-art">
+          <img class="banquet-photo" src="${escapeHTML(foodPhoto)}" alt="${escapeHTML(content.banquet.imageAlt)}" loading="lazy" decoding="async">
         </div>
       </div>
     </section>
