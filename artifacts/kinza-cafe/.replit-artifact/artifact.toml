@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Кинза — кафе-ресторан"
+description = "Одностраничный сайт кафе-ресторана грузинской и кавказской кухни в Липецке с меню, поиском блюд, информацией о банкетах, контактами и бронированием по телефону."
+version = "1.0.0"
+id = "artifacts/kinza-cafe"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 24264
+
+[services.development]
+run = "pnpm --filter @workspace/kinza-cafe run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/kinza-cafe", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/kinza-cafe/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24264"
+BASE_PATH = "/"
