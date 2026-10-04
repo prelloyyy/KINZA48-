@@ -129,6 +129,15 @@ const appTemplate = `
     <section class="qualities reveal" aria-label="${escapeHTML(content.features.map((feature) => feature.title).join(', '))}">
       ${content.features.map((feature, index) => `<div class="quality"><span class="quality-no">${String(index + 1).padStart(2, '0')}</span><span class="quality-icon">${featureIcons[feature.icon]}</span><h3>${escapeHTML(feature.title)}</h3><p>${escapeHTML(feature.text)}</p></div>`).join('')}
     </section>
+    <section class="gallery-section section-wrap reveal" id="gallery" aria-labelledby="gallery-title">
+      <div class="gallery-heading">
+        <div><p class="eyebrow">${escapeHTML(content.gallery.eyebrow)}</p><h2 id="gallery-title">${escapeHTML(content.gallery.title)}</h2></div>
+        <p class="gallery-copy">${escapeHTML(content.gallery.copy)}</p>
+      </div>
+      <div class="gallery-grid">
+        ${content.gallery.photos.map((photo) => `<figure class="gallery-item"><img src="${escapeHTML(`${import.meta.env.BASE_URL}images/gallery/${photo.file}`)}" alt="${escapeHTML(photo.alt)}" loading="lazy" decoding="async"></figure>`).join('')}
+      </div>
+    </section>
     <section class="menu-section" id="menu" aria-labelledby="menu-title">
       <div class="menu-heading section-wrap"><div><p class="eyebrow">${escapeHTML(content.menu.eyebrow)}</p><h2 id="menu-title">${escapeHTML(content.menu.title)} <em>«${escapeHTML(venue.name)}»</em></h2></div>
         <div class="menu-aside"><span>${escapeHTML(content.menu.aside)}</span><span>${escapeHTML(content.menu.averageCheckLabel)} <b>${escapeHTML(venue.averageCheck)}</b></span></div>

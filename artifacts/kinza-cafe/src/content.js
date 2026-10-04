@@ -42,6 +42,18 @@ export const content = {
     { icon: 'celebration', title: 'Банкеты и праздники', text: 'Соберитесь по особому поводу' },
     { icon: 'takeaway', title: 'Доставка и навынос', text: 'Когда хочется дома' },
   ],
+  gallery: {
+    eyebrow: 'Интерьер и блюда',
+    title: 'Кухня и атмосфера',
+    copy: 'Загляните в зал «Кинзы» и посмотрите, чем делятся за столом.',
+    photos: [
+      { file: 'khinkali-platter.webp', alt: 'Хинкали на подносе в интерьере кафе-ресторана' },
+      { file: 'sauce-and-herbs.webp', alt: 'Соус, зелень и свежие ингредиенты на керамической тарелке' },
+      { file: 'restaurant-interior.webp', alt: 'Зал ресторана с мягкими креслами, столами и кирпичными стенами' },
+      { file: 'celebration-table.webp', alt: 'Праздничный стол с угощениями и бокалами у окна' },
+      { file: 'khinkali-and-khachapuri.webp', alt: 'Хинкали, хачапури и закуски на столе' },
+    ],
+  },
   menu: {
     eyebrow: 'Из нашей кухни',
     title: 'Меню',

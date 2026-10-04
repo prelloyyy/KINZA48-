@@ -518,6 +518,14 @@ h1 em, h2 em { font-weight: 400; color: #c9975d; }
 .quality-icon { display: block; margin: 18px 0 10px; color: #9b573c; font-size: 20px; }
 .quality h3 { font: 500 23px 'Cormorant Garamond', serif; margin-bottom: 5px; }
 .quality p { color: #817264; font-size: 10px; margin: 0; }
+.gallery-section { padding-top: 100px; padding-bottom: 108px; }
+.gallery-heading { display: flex; justify-content: space-between; align-items: end; gap: 40px; margin-bottom: 34px; }
+.gallery-heading h2 { margin: 0; color: #322822; font: 500 clamp(44px, 6vw, 76px)/.9 'Cormorant Garamond', serif; letter-spacing: -.035em; }
+.gallery-copy { max-width: 340px; margin: 0 0 6px; color: #64574c; font-size: 12px; line-height: 1.8; }
+.gallery-grid { column-count: 3; column-gap: 16px; }
+.gallery-item { margin: 0 0 16px; overflow: hidden; break-inside: avoid; border: 1px solid #d4c8b7; background: #e9e1d3; }
+.gallery-item img { display: block; width: 100%; height: auto; transition: transform .4s ease; }
+.gallery-item:hover img { transform: scale(1.025); }
 .menu-section { padding: 112px max(7vw, calc((100vw - 1240px)/2)) 89px; background: #f7f2e9; }
 .menu-heading { width: min(1140px, 100%); display: flex; justify-content: space-between; align-items: end; margin-bottom: 0; }
 .menu-heading h2 { margin-bottom: 0; }
@@ -634,6 +642,7 @@ h1 em, h2 em { font-weight: 400; color: #c9975d; }
   .section-wrap { width: calc(100% - 48px); }
   .intro { grid-template-columns: 55px 1fr 200px; gap: 30px; }
   .quality { padding-inline: 16px; }
+  .gallery-grid { column-count: 2; }
   .menu-section { padding-inline: 5vw; }
   .contact-inner { gap: 38px; }
   .footer-inner { grid-template-columns: 1fr 1fr; }
@@ -689,6 +698,11 @@ h1 em, h2 em { font-weight: 400; color: #c9975d; }
   .quality-icon { margin: 11px 0 6px; }
   .quality h3 { font-size: 21px; }
   .quality p { font-size: 9px; line-height: 1.5; }
+  .gallery-section { padding-top: 70px; padding-bottom: 74px; }
+  .gallery-heading { align-items: start; flex-direction: column; gap: 2px; margin-bottom: 23px; }
+  .gallery-heading h2 { font-size: 55px; }
+  .gallery-copy { font-size: 11px; margin: 0; }
+  .gallery-grid { column-count: 1; }
   .menu-section { padding: 74px 21px 58px; }
   .menu-heading { align-items: start; gap: 20px; flex-direction: column; margin-bottom: 0; }
   .menu-heading h2 { margin-bottom: 0; }
