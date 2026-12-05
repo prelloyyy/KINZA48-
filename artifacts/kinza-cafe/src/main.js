@@ -11,7 +11,6 @@ const escapeHTML = (value) => String(value).replace(/[&<>"']/g, (character) => (
   '"': '&quot;',
   "'": '&#39;',
 }[character]));
-const phone = escapeHTML(venue.phoneLink);
 const interiorPhoto = `${import.meta.env.BASE_URL}images/cafe-interior.png`;
 const foodPhoto = `${import.meta.env.BASE_URL}images/khinkali-dishes.png`;
 const safeExternalURL = (value) => {
@@ -44,7 +43,7 @@ const restaurantSchema = {
   servesCuisine: ['Грузинская кухня', 'Кавказская кухня'],
   telephone: venue.phone,
   priceRange: venue.averageCheck,
-  openingHours: `${venue.hours}; ${venue.openingTimeNote.toLocaleLowerCase('ru')}`,
+  openingHours: venue.openingHoursSchema,
   address: {
     '@type': 'PostalAddress',
     streetAddress: venue.streetAddress,
@@ -61,7 +60,6 @@ const icons = {
   phone: '<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16.5v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 10.2 18a19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 1.9 3.2 2 2 0 0 1 3.9 1h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L7.8 9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.9 2.6Z"/></svg>',
   pin: '<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>',
   clock: '<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
-  search: '<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7"/><path d="m16 16 5 5"/></svg>',
   star: '<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3 6.4 7 .9-5.1 4.9 1.3 7L12 17.9l-6.2 3.3 1.2-7L2 9.3l7-.9L12 2Z" fill="currentColor"/></svg>',
 };
 
@@ -143,17 +141,13 @@ const appTemplate = `
         <div class="menu-aside"><span>${escapeHTML(content.menu.aside)}</span><span>${escapeHTML(content.menu.averageCheckLabel)} <b>${escapeHTML(venue.averageCheck)}</b></span></div>
       </div>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu-content" data-testid="button-menu-toggle">
-        <span>${escapeHTML(content.menu.openLabel)}</span>${icons.arrowDown}
+        <span class="menu-toggle-snow" aria-hidden="true"></span>
+        <span class="menu-toggle-label">${escapeHTML(content.menu.openLabel)}</span>${icons.arrowDown}
       </button>
       <div class="menu-content" id="menu-content" hidden>
-        <div class="menu-controls">
-          <div class="category-list" role="group" aria-label="${escapeHTML(content.menu.categoryLabel)}" data-testid="group-menu-categories"></div>
-          <label class="search-box">${icons.search}<span class="sr-only">${escapeHTML(content.menu.searchLabel)}</span><input type="search" placeholder="${escapeHTML(content.menu.searchPlaceholder)}" data-testid="input-menu-search"><kbd>/</kbd></label>
-        </div>
         <div class="menu-results-bar"><span data-testid="text-menu-count"></span><span>${escapeHTML(content.menu.portionNote)}</span></div>
-        <div class="dish-grid" aria-live="polite" data-testid="list-menu-dishes"></div>
-        <div class="empty-menu" role="status" hidden><span class="empty-menu-icon">${icons.search}</span><h3>${escapeHTML(content.menu.emptyTitle)}</h3><p>${escapeHTML(content.menu.emptyCopy)}</p><button class="text-link" type="button" data-testid="button-reset-menu">${escapeHTML(content.menu.reset)} ${icons.arrowRight}</button></div>
-        <p class="menu-footnote">${escapeHTML(content.menu.footnote)} <a href="${phone}">${escapeHTML(venue.phone)}</a></p>
+        <div class="menu-groups" aria-live="polite" data-testid="list-menu-dishes"></div>
+        <p class="menu-footnote">${escapeHTML(content.menu.footnote)} ${escapeHTML(venue.phone)}</p>
       </div>
     </section>
     <section class="banquet-section reveal" id="banquets" aria-labelledby="banquet-title">
@@ -161,7 +155,7 @@ const appTemplate = `
       <div class="banquet-inner section-wrap">
         <div class="banquet-copy"><p class="eyebrow light">${escapeHTML(content.banquet.eyebrow)}</p>
           <h2 id="banquet-title">${escapeHTML(content.banquet.titleFirst)}<br>${escapeHTML(content.banquet.titleSecond)} <em>${escapeHTML(content.banquet.titleAccent)}</em></h2>
-          <p>${escapeHTML(content.banquet.copy)}</p><a class="button button-gold" href="${phone}" data-testid="link-banquet-call">${escapeHTML(content.banquet.call)} ${icons.phone}</a>
+          <p>${escapeHTML(content.banquet.copy)}</p><button class="button button-gold" type="button" data-action="open-reservation" aria-haspopup="dialog" data-testid="button-banquet-call">${escapeHTML(content.banquet.call)} ${icons.phone}</button>
         </div>
         <div class="banquet-art">
           <img class="banquet-photo" src="${escapeHTML(foodPhoto)}" alt="${escapeHTML(content.banquet.imageAlt)}" loading="lazy" decoding="async">
@@ -181,8 +175,8 @@ const appTemplate = `
       <div class="contact-inner section-wrap">
         <div class="contact-details"><p class="eyebrow">${escapeHTML(content.contacts.eyebrow)}</p><h2 id="contacts-title">${escapeHTML(content.contacts.titleFirst)}<br><em>${escapeHTML(content.contacts.titleSecond)}</em></h2>
           <div class="contact-row"><span class="contact-icon">${icons.pin}</span><div><small>${escapeHTML(content.contacts.addressLabel)}</small><b>${escapeHTML(venue.address)}</b></div></div>
-          <a class="contact-row" href="${phone}" data-testid="link-contact-phone"><span class="contact-icon">${icons.phone}</span><div><small>${escapeHTML(content.contacts.phoneLabel)}</small><b>${escapeHTML(venue.phone)}</b></div></a>
-          <div class="contact-row"><span class="contact-icon">${icons.clock}</span><div><small>${escapeHTML(content.contacts.hoursLabel)}</small><b>${escapeHTML(venue.hours)}</b><small class="opening-placeholder">${escapeHTML(venue.openingTimeNote)}</small></div></div>
+          <button class="contact-row" type="button" data-action="open-reservation" aria-haspopup="dialog" data-testid="button-contact-phone"><span class="contact-icon">${icons.phone}</span><div><small>${escapeHTML(content.contacts.phoneLabel)}</small><b>${escapeHTML(venue.phone)}</b></div></button>
+          <div class="contact-row"><span class="contact-icon">${icons.clock}</span><div><small>${escapeHTML(content.contacts.hoursLabel)}</small><b>${escapeHTML(venue.hours)}</b></div></div>
           <div class="contact-facts"><span>${escapeHTML(content.contacts.averageCheckLabel)} <b>${escapeHTML(venue.averageCheck)}</b></span><span>${escapeHTML(content.contacts.dogFriendly)}</span><span>${escapeHTML(content.contacts.delivery)}</span></div>
           <a class="button button-dark" href="${escapeHTML(venue.yandexMaps)}" target="_blank" rel="noopener noreferrer" data-testid="link-route">${escapeHTML(content.contacts.route)} ${icons.arrowRight}</a>
         </div>
@@ -196,7 +190,7 @@ const appTemplate = `
   <footer class="site-footer">
     <div class="footer-inner"><a href="#home" class="footer-brand" data-testid="link-footer-brand">${escapeHTML(venue.name)}<span>${escapeHTML(content.footer.descriptor)} · ${escapeHTML(venue.city.toLocaleUpperCase('ru'))}</span></a>
       <p>${escapeHTML(content.footer.tagline)}</p>
-      <a class="footer-phone" href="${phone}" data-testid="link-footer-phone">${escapeHTML(venue.phone)} ${icons.arrowRight}</a>
+      <button class="footer-phone" type="button" data-action="open-reservation" aria-haspopup="dialog" data-testid="button-footer-phone">${escapeHTML(venue.phone)} ${icons.arrowRight}</button>
       <small class="copyright">© ${new Date().getFullYear()} «${escapeHTML(venue.name)}»</small>
     </div>
   </footer>
@@ -207,11 +201,10 @@ const appTemplate = `
       <h2 id="reservation-title">${escapeHTML(content.reservation.title)}</h2>
       <p class="reservation-copy">${escapeHTML(content.reservation.copy)}</p>
       <span class="reservation-phone-label">${escapeHTML(content.reservation.phoneLabel)}</span>
-      <a class="reservation-phone" href="${phone}" data-testid="link-reservation-phone">${escapeHTML(venue.phone)}</a>
-      <a class="button button-gold reservation-call" href="${phone}" data-testid="link-reservation-call">${escapeHTML(content.reservation.call)} ${icons.phone}</a>
+      <span class="reservation-phone" data-testid="text-reservation-phone">${escapeHTML(venue.phone)}</span>
     </div>
   </dialog>
-  <a class="mobile-call" href="${phone}" data-testid="link-mobile-call">${icons.phone} Позвонить</a>
+  <button class="mobile-call" type="button" data-action="open-reservation" aria-haspopup="dialog" data-testid="button-mobile-call">${icons.phone} Позвонить</button>
 `;
 
 root.innerHTML = appTemplate;
@@ -221,46 +214,26 @@ const nav = document.querySelector('#mobile-navigation');
 const menuToggle = document.querySelector('[data-testid="button-menu-toggle"]');
 const menuContent = document.querySelector('#menu-content');
 const reservationDialog = document.querySelector('[data-testid="dialog-reservation"]');
-const searchInput = document.querySelector('[data-testid="input-menu-search"]');
-const categoryList = document.querySelector('[data-testid="group-menu-categories"]');
 const dishList = document.querySelector('[data-testid="list-menu-dishes"]');
-const emptyState = document.querySelector('.empty-menu');
 const menuCount = document.querySelector('[data-testid="text-menu-count"]');
-let selectedCategory = content.menu.allCategories;
-let searchTerm = '';
-
-const categories = [content.menu.allCategories, ...menu.map((group) => group.name)];
-categoryList.innerHTML = categories.map((name) => `
-  <button type="button" class="category-chip${name === selectedCategory ? ' active' : ''}" aria-pressed="${name === selectedCategory}" data-category="${escapeHTML(name)}" data-testid="button-category-${escapeHTML(slug(name))}">${escapeHTML(name)}</button>
-`).join('');
 
 const renderMenu = () => {
-  const items = menu.flatMap((group) => group.items.map((item, index) => ({
-    ...item,
-    category: group.name,
-    key: `${group.name}-${index}`,
-  }))).filter((item) => {
-    const categoryMatches = selectedCategory === content.menu.allCategories || item.category === selectedCategory;
-    return categoryMatches && item.name.toLocaleLowerCase('ru').includes(searchTerm.trim().toLocaleLowerCase('ru'));
-  });
-
-  menuCount.textContent = `${content.menu.countLabel} ${items.length}`;
-  dishList.innerHTML = items.map((item) => `
-    <article class="dish-card" data-testid="card-dish-${escapeHTML(slug(item.key))}">
-      <div class="dish-top"><span>${escapeHTML(item.category)}</span><span class="dish-spark" aria-hidden="true">·</span></div>
-      <h3>${escapeHTML(item.name)}</h3>
-      ${item.description ? `<p class="dish-description">${escapeHTML(item.description)}</p>` : ''}
-      <div class="dish-meta"><span>${escapeHTML(item.weight)}</span><b>${Number(item.price).toLocaleString('ru-RU')} ₽</b></div>
-    </article>
+  const itemCount = menu.reduce((total, group) => total + group.items.length, 0);
+  menuCount.textContent = `${content.menu.countLabel} ${itemCount}`;
+  dishList.innerHTML = menu.map((group) => `
+    <section class="menu-group" aria-labelledby="menu-group-${escapeHTML(slug(group.name))}">
+      <h3 class="menu-group-title" id="menu-group-${escapeHTML(slug(group.name))}">${escapeHTML(group.name)}</h3>
+      <div class="dish-grid">
+        ${group.items.map((item) => `
+          <article class="dish-card" data-testid="card-dish-${escapeHTML(slug(`${group.name}-${item.name}`))}">
+            <h4>${escapeHTML(item.name)}</h4>
+            <p class="dish-description">${escapeHTML(item.description)}</p>
+            <div class="dish-meta"><span>${escapeHTML(item.weight)}</span><b>${Number(item.price).toLocaleString('ru-RU')} ₽</b></div>
+          </article>
+        `).join('')}
+      </div>
+    </section>
   `).join('');
-  dishList.hidden = items.length === 0;
-  emptyState.hidden = items.length > 0;
-
-  categoryList.querySelectorAll('.category-chip').forEach((button) => {
-    const active = button.dataset.category === selectedCategory;
-    button.classList.toggle('active', active);
-    button.setAttribute('aria-pressed', String(active));
-  });
 };
 
 renderMenu();
@@ -268,16 +241,10 @@ renderMenu();
 const setMenuOpen = (open) => {
   menuContent.hidden = !open;
   menuToggle.setAttribute('aria-expanded', String(open));
-  menuToggle.querySelector('span').textContent = open ? content.menu.closeLabel : content.menu.openLabel;
+  menuToggle.querySelector('.menu-toggle-label').textContent = open ? content.menu.closeLabel : content.menu.openLabel;
 };
 
-menuToggle.addEventListener('click', () => {
-  setMenuOpen(menuContent.hidden);
-});
-
-document.querySelectorAll('a[href="#menu"]').forEach((link) => {
-  link.addEventListener('click', () => setMenuOpen(true));
-});
+menuToggle.addEventListener('click', () => setMenuOpen(menuContent.hidden));
 
 document.querySelectorAll('[data-action="open-reservation"]').forEach((button) => {
   button.addEventListener('click', () => reservationDialog.showModal());
@@ -308,25 +275,6 @@ nav.addEventListener('click', (event) => {
   }
 });
 
-categoryList.addEventListener('click', (event) => {
-  const button = event.target.closest('[data-category]');
-  if (!button) return;
-  selectedCategory = button.dataset.category;
-  renderMenu();
-});
-
-searchInput.addEventListener('input', () => {
-  searchTerm = searchInput.value;
-  renderMenu();
-});
-
-document.querySelector('[data-testid="button-reset-menu"]').addEventListener('click', () => {
-  selectedCategory = content.menu.allCategories;
-  searchTerm = '';
-  searchInput.value = '';
-  renderMenu();
-});
-
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && burger.getAttribute('aria-expanded') === 'true') {
     burger.setAttribute('aria-expanded', 'false');
@@ -334,11 +282,6 @@ document.addEventListener('keydown', (event) => {
     burger.classList.remove('is-open');
     nav.classList.remove('is-open');
     burger.focus();
-  }
-  if (event.key === '/' && !event.ctrlKey && !event.metaKey && !['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) {
-    event.preventDefault();
-    setMenuOpen(true);
-    searchInput.focus();
   }
 });
 
