@@ -1,7 +1,8 @@
 import './index.css';
 import { venue } from './config.js';
 import { content } from './content.js';
-import { menu } from './menu.js';
+import { menu as winterMenu } from './menu.js';
+import { regularMenu } from './regular-menu.js';
 
 const root = document.querySelector('#root');
 const escapeHTML = (value) => String(value).replace(/[&<>"']/g, (character) => ({
@@ -140,10 +141,20 @@ const appTemplate = `
       <div class="menu-heading section-wrap"><div><p class="eyebrow">${escapeHTML(content.menu.eyebrow)}</p><h2 id="menu-title">${escapeHTML(content.menu.title)} <em>«${escapeHTML(venue.name)}»</em></h2></div>
         <div class="menu-aside"><span>${escapeHTML(content.menu.aside)}</span><span>${escapeHTML(content.menu.averageCheckLabel)} <b>${escapeHTML(venue.averageCheck)}</b></span></div>
       </div>
-      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu-content" data-testid="button-menu-toggle">
-        <span class="menu-toggle-snow" aria-hidden="true"></span>
-        <span class="menu-toggle-label">${escapeHTML(content.menu.openLabel)}</span>${icons.arrowDown}
-      </button>
+      <div class="menu-toggle-row section-wrap">
+        <button class="menu-toggle menu-toggle-main" type="button" aria-expanded="false" aria-controls="regular-menu-content" data-testid="button-regular-menu-toggle">
+          <span class="menu-toggle-label">${escapeHTML(content.menu.regularOpenLabel)}</span>${icons.arrowDown}
+        </button>
+        <button class="menu-toggle menu-toggle-winter" type="button" aria-expanded="false" aria-controls="menu-content" data-testid="button-menu-toggle">
+          <span class="menu-toggle-snow" aria-hidden="true"></span>
+          <span class="menu-toggle-label">${escapeHTML(content.menu.winterOpenLabel)}</span>${icons.arrowDown}
+        </button>
+      </div>
+      <div class="menu-content" id="regular-menu-content" hidden>
+        <div class="menu-results-bar"><span data-testid="text-regular-menu-count"></span><span>${escapeHTML(content.menu.portionNote)}</span></div>
+        <div class="menu-groups" aria-live="polite" data-testid="list-regular-menu-dishes"></div>
+        <p class="menu-footnote">${escapeHTML(content.menu.footnote)} ${escapeHTML(venue.phone)}</p>
+      </div>
       <div class="menu-content" id="menu-content" hidden>
         <div class="menu-results-bar"><span data-testid="text-menu-count"></span><span>${escapeHTML(content.menu.portionNote)}</span></div>
         <div class="menu-groups" aria-live="polite" data-testid="list-menu-dishes"></div>
@@ -213,38 +224,70 @@ const burger = document.querySelector('.burger');
 const nav = document.querySelector('#mobile-navigation');
 const menuToggle = document.querySelector('[data-testid="button-menu-toggle"]');
 const menuContent = document.querySelector('#menu-content');
+const regularMenuToggle = document.querySelector('[data-testid="button-regular-menu-toggle"]');
+const regularMenuContent = document.querySelector('#regular-menu-content');
 const reservationDialog = document.querySelector('[data-testid="dialog-reservation"]');
 const dishList = document.querySelector('[data-testid="list-menu-dishes"]');
 const menuCount = document.querySelector('[data-testid="text-menu-count"]');
+const regularDishList = document.querySelector('[data-testid="list-regular-menu-dishes"]');
+const regularMenuCount = document.querySelector('[data-testid="text-regular-menu-count"]');
 
-const renderMenu = () => {
-  const itemCount = menu.reduce((total, group) => total + group.items.length, 0);
-  menuCount.textContent = `${content.menu.countLabel} ${itemCount}`;
-  dishList.innerHTML = menu.map((group) => `
-    <section class="menu-group" aria-labelledby="menu-group-${escapeHTML(slug(group.name))}">
-      <h3 class="menu-group-title" id="menu-group-${escapeHTML(slug(group.name))}">${escapeHTML(group.name)}</h3>
-      <div class="dish-grid">
-        ${group.items.map((item) => `
-          <article class="dish-card" data-testid="card-dish-${escapeHTML(slug(`${group.name}-${item.name}`))}">
-            <h4>${escapeHTML(item.name)}</h4>
-            <p class="dish-description">${escapeHTML(item.description)}</p>
-            <div class="dish-meta"><span>${escapeHTML(item.weight)}</span><b>${Number(item.price).toLocaleString('ru-RU')} ₽</b></div>
-          </article>
-        `).join('')}
-      </div>
-    </section>
-  `).join('');
+const renderMenuGroups = (groups, list, count, idPrefix) => {
+  const itemCount = groups.reduce((total, group) => total + group.items.length, 0);
+  count.textContent = `${content.menu.countLabel} ${itemCount}`;
+  list.innerHTML = groups.map((group) => {
+    const groupId = `${idPrefix}-menu-group-${slug(group.name)}`;
+    return `
+      <section class="menu-group" aria-labelledby="${escapeHTML(groupId)}">
+        <h3 class="menu-group-title" id="${escapeHTML(groupId)}">${escapeHTML(group.name)}</h3>
+        ${group.note ? `<p class="menu-group-note">${escapeHTML(group.note)}</p>` : ''}
+        <div class="dish-grid">
+          ${group.items.map((item, index) => {
+            const price = typeof item.price === 'number' ? item.price.toLocaleString('ru-RU') : item.price;
+            return `
+              <article class="dish-card" data-testid="card-${escapeHTML(idPrefix)}-dish-${escapeHTML(slug(`${group.name}-${item.name}-${index}`))}">
+                <h4>${escapeHTML(item.name)}</h4>
+                ${item.description ? `<p class="dish-description">${escapeHTML(item.description)}</p>` : ''}
+                <div class="dish-meta"><span>${escapeHTML(item.weight)}</span><b>${escapeHTML(price)} ₽</b></div>
+              </article>
+            `;
+          }).join('')}
+        </div>
+      </section>
+    `;
+  }).join('');
 };
 
-renderMenu();
+renderMenuGroups(regularMenu, regularDishList, regularMenuCount, 'regular');
+renderMenuGroups(winterMenu, dishList, menuCount, 'winter');
 
-const setMenuOpen = (open) => {
-  menuContent.hidden = !open;
-  menuToggle.setAttribute('aria-expanded', String(open));
-  menuToggle.querySelector('.menu-toggle-label').textContent = open ? content.menu.closeLabel : content.menu.openLabel;
+const menuPanels = [
+  {
+    toggle: regularMenuToggle,
+    content: regularMenuContent,
+    openLabel: content.menu.regularOpenLabel,
+    closeLabel: content.menu.regularCloseLabel,
+  },
+  {
+    toggle: menuToggle,
+    content: menuContent,
+    openLabel: content.menu.winterOpenLabel,
+    closeLabel: content.menu.winterCloseLabel,
+  },
+];
+
+const setMenuPanelOpen = (panel, open) => {
+  panel.content.hidden = !open;
+  panel.toggle.setAttribute('aria-expanded', String(open));
+  panel.toggle.querySelector('.menu-toggle-label').textContent = open ? panel.closeLabel : panel.openLabel;
 };
 
-menuToggle.addEventListener('click', () => setMenuOpen(menuContent.hidden));
+menuPanels.forEach((panel) => {
+  panel.toggle.addEventListener('click', () => {
+    const shouldOpen = panel.content.hidden;
+    menuPanels.forEach((otherPanel) => setMenuPanelOpen(otherPanel, otherPanel === panel && shouldOpen));
+  });
+});
 
 document.querySelectorAll('[data-action="open-reservation"]').forEach((button) => {
   button.addEventListener('click', () => reservationDialog.showModal());
